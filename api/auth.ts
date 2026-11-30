@@ -91,3 +91,13 @@ export const useChangePasswordAuth = () => {
     },
   });
 };
+
+export const useVerifyResetToken = () => {
+  return useMutation({
+    mutationFn: (token: string) => {
+      return http.post('/buyer/reset-password/verify', {
+        token: token
+      });
+    },
+  });
+};
