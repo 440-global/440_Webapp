@@ -53,6 +53,7 @@ const ForgotPassword = (props: Props) => {
           draggable: true,
         });
         setCrossSubdomainCookie("reset_identifier", identifier, 1);
+        setIdentifier("");
 
         if(identifierType == 'phone') {
           router.replace('/forgot-password/phone');
