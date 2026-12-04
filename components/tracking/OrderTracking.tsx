@@ -20,6 +20,7 @@ import {
   RiUserLine,
   RiShieldCheckLine,
   RiShip2Line,
+  RiArchive2Line,
 } from "react-icons/ri";
 import { isAxiosError } from "axios";
 import { useOrderTracking, usePublicOrderTracking } from "@/api/tracking";
@@ -58,6 +59,7 @@ const PHASE_META: Record<TrackingPhase, { label: string; icon: IconType }> = {
   ORIGIN: { label: "At origin", icon: RiBox3Line },
   IN_TRANSIT: { label: "In transit", icon: RiTruckLine },
   ARRIVAL: { label: "Arrival & customs", icon: RiShieldCheckLine },
+  AT_DEST_WAREHOUSE: { label: "At 440 warehouse", icon: RiArchive2Line },
   OUT_FOR_DELIVERY: { label: "Out for delivery", icon: RiTruckLine },
   DELIVERED: { label: "Delivered", icon: RiHomeSmileLine },
 };
@@ -189,6 +191,7 @@ function getHeroCopy(
     IN_TRANSIT: `Your order is on its way${way}.`,
     ARRIVAL:
       "Your shipment has reached its destination and is being processed for release.",
+    AT_DEST_WAREHOUSE: "Your shipment has gotten to our warehouse and is been packaged for delivery",
     OUT_FOR_DELIVERY: "Your order is nearly there. Keep your phone close.",
     DELIVERED: "Your order has arrived. Enjoy!",
   };

@@ -14,6 +14,7 @@ export type TrackingPhase =
   | "ORIGIN"
   | "IN_TRANSIT"
   | "ARRIVAL"
+  | "AT_DEST_WAREHOUSE"
   | "OUT_FOR_DELIVERY"
   | "DELIVERED";
 
@@ -24,6 +25,7 @@ export const PHASE_ORDER: TrackingPhase[] = [
   "ORIGIN",
   "IN_TRANSIT",
   "ARRIVAL",
+  "AT_DEST_WAREHOUSE",
   "OUT_FOR_DELIVERY",
   "DELIVERED",
 ];
@@ -39,6 +41,7 @@ const STAGE_PHASE: Record<ProgressStage, TrackingPhase> = {
   ARRIVED_DEST_AIRPORT: "ARRIVAL",
   CUSTOMS: "ARRIVAL",
   CLEARED: "ARRIVAL",
+  AT_DEST_WAREHOUSE: "ARRIVAL",
   OUT_FOR_DELIVERY: "OUT_FOR_DELIVERY",
   DELIVERED: "DELIVERED",
 };
@@ -54,6 +57,7 @@ export const STAGE_LABEL: Record<ShipmentStage, string> = {
   ARRIVED_DEST_AIRPORT: "Arrived at destination airport",
   CUSTOMS: "In customs",
   CLEARED: "Cleared customs",
+  AT_DEST_WAREHOUSE: "Cleared customs",
   OUT_FOR_DELIVERY: "Out for delivery",
   DELIVERED: "Delivered",
   DELAYED: "Delayed",
