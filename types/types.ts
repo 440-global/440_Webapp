@@ -1255,6 +1255,7 @@ export type ShipmentStage =
   | "ARRIVED_DEST_AIRPORT"
   | "CUSTOMS"
   | "CLEARED"
+  | "AT_DEST_WAREHOUSE"
   | "OUT_FOR_DELIVERY"
   | "DELIVERED"
   | "DELAYED"
