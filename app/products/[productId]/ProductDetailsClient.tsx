@@ -36,6 +36,7 @@ import { useAddCartItem } from "@/api/cart";
 import PhoneNumber from "@/components/product/PhoneNumber";
 import { BogoBadge } from "@/components/ui/bogobadge";
 import { getTierRate } from "@/types/funcs";
+import NotFoundView from "@/components/NotFoundView";
 
 const PRODUCT_RATING_FALLBACKS = [4, 4.5, 5] as const;
 
@@ -291,8 +292,22 @@ const ProductDetails = () => {
     );
   }
 
+  const status = (error as AxiosError | null)?.response?.status;
+  const isNotFound = status === 404 || (!error && !baleData?.product);
+
+  if (isNotFound) {
+    return <NotFoundView />;
+  }
+
   if (error || !baleData) {
-    return <p>Error loading bale</p>;
+    return (
+      <div className="flex flex-col items-center gap-4 my-24">
+        <p className="text-xl">We couldn’t load this bale.</p>
+        <Button primary onClick={() => window.location.reload()}>
+          Try again
+        </Button>
+      </div>
+    );
   }
 
   const sizeOrder = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "4XL", "5XL"];
