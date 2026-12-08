@@ -29,7 +29,7 @@ const ProductCard = ({ bale }: Props) => {
     (bale.product as { currency?: string }).currency ?? "₦";
 
   return (
-    <Link href={`/product?id=${bale.id}`} className="block cursor-pointer">
+    <Link href={`/products/${bale.id}`} className="block cursor-pointer">
       <Card className="p-0! rounded-lg rounded-t-2xl">
         <div className="relative">
           <ProductThumbPlaceholder
