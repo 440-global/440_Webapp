@@ -3,11 +3,20 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { RiArrowLeftLine, RiRefreshLine, RiStore2Line } from "react-icons/ri";
+import { RiArrowLeftLine, RiRefreshLine, RiStore2Line, RiCloseLine } from "react-icons/ri";
 
 const PRODUCT_PATH = /^\/products\/([^/]+)/;
 
-/** Decorative barcode, derived from the path so each 404 tag looks different. */
+type NotFoundViewProps = {
+  /** "page" = 404 (default). "no-products" = empty listing / no search results. */
+  variant?: "page" | "no-products";
+  /** The search text, if the empty state came from a search. */
+  searchQuery?: string;
+  /** If provided, shows a "Clear search & filters" button. */
+  onReset?: () => void;
+};
+
+/** Decorative barcode, derived from the seed so each tag looks different. */
 function Barcode({ seed }: { seed: string }) {
   const source = seed || "product";
   const bars = Array.from({ length: 34 }, (_, i) => {
@@ -22,44 +31,81 @@ function Barcode({ seed }: { seed: string }) {
       style={{ color: "var(--text-muted, #6b7280)" }}
     >
       {bars.map((b, i) => (
-        <span
-          key={i}
-          className="bg-current"
-          style={{ width: b.w, marginRight: b.gap }}
-        />
+        <span key={i} className="bg-current" style={{ width: b.w, marginRight: b.gap }} />
       ))}
     </div>
   );
 }
 
-export default function NotFoundView() {
+export default function NotFoundView({
+  variant = "page",
+  searchQuery,
+  onReset,
+}: NotFoundViewProps) {
   const reduceMotion = useReducedMotion();
-  const [path, setPath] = useState("");
+  const isEmpty = variant === "no-products";
+
+  // null = not read yet. (Was "" before, which made the `=== null` check dead.)
+  const [path, setPath] = useState<string | null>(null);
 
   useEffect(() => {
     setPath(window.location.pathname);
   }, []);
 
-  if (path === null) return null;
+  // The empty state doesn't depend on the URL, so it can render immediately.
+  if (path === null && !isEmpty) return null;
 
-  const match = path.match(PRODUCT_PATH);
+  const currentPath = path ?? "";
+  const match = currentPath.match(PRODUCT_PATH);
   const productId =
-    match && match[1] !== "_fallback" && match[1] !== "preview" ? match[1] : null;
+    !isEmpty && match && match[1] !== "_fallback" && match[1] !== "preview"
+      ? match[1]
+      : null;
   const isProduct = Boolean(productId);
+  const query = searchQuery?.trim();
+
+  const tagBig = isEmpty ? "0" : "404";
+  const tagLabel = isEmpty ? "Results" : isProduct ? "Product ID" : "Page";
+  const tagValue = isEmpty ? (query || "All products") : (productId ?? (currentPath || "/"));
+  const barcodeSeed = isEmpty ? (query || "empty") : (productId ?? currentPath);
+
+  const title = isEmpty
+    ? query
+      ? `No results for “${query}”`
+      : "No products available"
+    : isProduct
+      ? "This product isn’t available"
+      : "We can’t find that page";
+
+  const message = isEmpty
+    ? query
+      ? "We couldn’t find a product matching your search. Check the spelling, try a more general term, or clear your filters."
+      : "There are no products listed right now. New bales are added regularly, so check back soon."
+    : isProduct
+      ? "It may have been sold or taken down. If it was just listed, give it a moment and refresh. Otherwise, browse the products that are available now."
+      : "The link may be mistyped or the page may have moved. Head back to the marketplace to keep browsing.";
+
+  const Wrapper = isEmpty ? "section" : "main"; // avoid nesting <main> inside the listing page
+
+  const secondaryBtn =
+    "inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-3 text-sm font-semibold transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2";
+  const primaryBtn =
+    "inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2";
 
   return (
-    <main
-      className="mx-auto flex min-h-[70vh] w-full max-w-5xl flex-col items-center justify-center gap-10 px-6 pb-16 pt-28 md:flex-row md:gap-16"
+    <Wrapper
+      className={`mx-auto flex w-full max-w-5xl flex-col items-center justify-center gap-10 px-6 md:flex-row md:gap-16 ${
+        isEmpty ? "min-h-[50vh] py-12" : "min-h-[70vh] pb-16 pt-28"
+      }`}
       style={{ color: "var(--text, #111827)" }}
     >
-      {/* The tag: the one memorable element */}
+      {/* The tag */}
       <motion.div
         className="flex shrink-0 origin-top flex-col items-center"
         initial={reduceMotion ? false : { rotate: 9 }}
         animate={{ rotate: 0 }}
         transition={{ type: "spring", stiffness: 60, damping: 6, mass: 1.2 }}
       >
-        {/* strap */}
         <svg width="60" height="64" viewBox="0 0 60 64" aria-hidden="true">
           <path
             d="M6 0 C 6 34, 30 30, 30 62 M54 0 C 54 34, 30 30, 30 62"
@@ -77,7 +123,6 @@ export default function NotFoundView() {
             borderColor: "var(--primary, #2a78d6)",
           }}
         >
-          {/* punched hole */}
           <span
             aria-hidden="true"
             className="absolute left-1/2 top-3 h-4 w-4 -translate-x-1/2 rounded-full border-2"
@@ -91,83 +136,105 @@ export default function NotFoundView() {
             className="text-center text-7xl font-extrabold leading-none tracking-tight sm:text-8xl"
             style={{ color: "var(--primary, #2a78d6)" }}
           >
-            404
+            {tagBig}
           </p>
 
           <div
             className="mt-6 border-t-2 border-dashed pt-4"
             style={{ borderColor: "var(--text-muted, #9ca3af)" }}
           >
-            <p
-              className="text-sm"
-              style={{ color: "var(--text-muted, #6b7280)" }}
-            >
-              {isProduct ? "Product ID" : "Page"}
+            <p className="text-sm" style={{ color: "var(--text-muted, #6b7280)" }}>
+              {tagLabel}
             </p>
-            <p className="mb-3 break-all text-lg font-semibold tabular-nums">
-              {productId ?? (path || "/")}
+            <p className="mb-3 break-all text-lg font-semibold tabular-nums line-clamp-2">
+              {tagValue}
             </p>
-            <Barcode seed={productId ?? path} />
+            <Barcode seed={barcodeSeed} />
           </div>
         </div>
       </motion.div>
 
       {/* Message and actions */}
-      <section className="max-w-md text-center md:text-left">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {isProduct ? "This product isn’t available" : "We can’t find that page"}
+      <div className="max-w-md text-center md:text-left">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl wrap-break-word">
+          {title}
         </h1>
 
         <p
           className="mt-4 text-base leading-relaxed"
           style={{ color: "var(--text-muted, #6b7280)" }}
         >
-          {isProduct
-            ? "It may have been sold or taken down. If it was just listed, give it a moment and refresh. Otherwise, browse the products that are available now."
-            : "The link may be mistyped or the page may have moved. Head back to the marketplace to keep browsing."}
+          {message}
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row md:justify-start sm:justify-center">
-          <Link
-            href="/products"
-            className="inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{
-              background: "var(--primary, #2a78d6)",
-              outlineColor: "var(--primary, #2a78d6)",
-            }}
-          >
-            <RiStore2Line aria-hidden="true" className="h-5 w-5" />
-            Browse products
-          </Link>
-
-          {isProduct ? (
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-3 text-sm font-semibold transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{
-                borderColor: "var(--text-muted, #9ca3af)",
-                outlineColor: "var(--primary, #2a78d6)",
-              }}
-            >
-              <RiRefreshLine aria-hidden="true" className="h-5 w-5" />
-              Refresh
-            </button>
+          {isEmpty ? (
+            <>
+              {onReset ? (
+                <button
+                  type="button"
+                  onClick={onReset}
+                  className={primaryBtn}
+                  style={{ background: "var(--primary, #2a78d6)", outlineColor: "var(--primary, #2a78d6)" }}
+                >
+                  <RiCloseLine aria-hidden="true" className="h-5 w-5" />
+                  Clear search &amp; filters
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className={primaryBtn}
+                  style={{ background: "var(--primary, #2a78d6)", outlineColor: "var(--primary, #2a78d6)" }}
+                >
+                  <RiRefreshLine aria-hidden="true" className="h-5 w-5" />
+                  Refresh
+                </button>
+              )}
+              <Link
+                href="/"
+                className={secondaryBtn}
+                style={{ borderColor: "var(--text-muted, #9ca3af)", outlineColor: "var(--primary, #2a78d6)" }}
+              >
+                <RiArrowLeftLine aria-hidden="true" className="h-5 w-5" />
+                Go home
+              </Link>
+            </>
           ) : (
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-3 text-sm font-semibold transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{
-                borderColor: "var(--text-muted, #9ca3af)",
-                outlineColor: "var(--primary, #2a78d6)",
-              }}
-            >
-              <RiArrowLeftLine aria-hidden="true" className="h-5 w-5" />
-              Go home
-            </Link>
+            <>
+              <Link
+                href="/products"
+                className={primaryBtn}
+                style={{ background: "var(--primary, #2a78d6)", outlineColor: "var(--primary, #2a78d6)" }}
+              >
+                <RiStore2Line aria-hidden="true" className="h-5 w-5" />
+                Browse products
+              </Link>
+
+              {isProduct ? (
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className={secondaryBtn}
+                  style={{ borderColor: "var(--text-muted, #9ca3af)", outlineColor: "var(--primary, #2a78d6)" }}
+                >
+                  <RiRefreshLine aria-hidden="true" className="h-5 w-5" />
+                  Refresh
+                </button>
+              ) : (
+                <Link
+                  href="/"
+                  className={secondaryBtn}
+                  style={{ borderColor: "var(--text-muted, #9ca3af)", outlineColor: "var(--primary, #2a78d6)" }}
+                >
+                  <RiArrowLeftLine aria-hidden="true" className="h-5 w-5" />
+                  Go home
+                </Link>
+              )}
+            </>
           )}
         </div>
-      </section>
-    </main>
+      </div>
+    </Wrapper>
   );
 }
