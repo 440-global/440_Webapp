@@ -17,7 +17,6 @@ import FilterModal from "./filtermodal";
 
 const Navbar = () => {
   const { user, authenticated } = useAuth();
-  const isLoggedIn = Boolean(user) || authenticated;
   const router = useRouter();
   const [category, setCategory] = useState("Electronics");
   const pathname = usePathname() ?? "/";
@@ -25,8 +24,6 @@ const Navbar = () => {
   const [supportOpen, setSupportOpen] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
-
-  const { data: categories, isPending: categoriesPending } = useGetCategories();
 
   const hideCheckoutChrome = pathname.startsWith("/checkout");
   const isProductPage = pathname.startsWith("/products");
