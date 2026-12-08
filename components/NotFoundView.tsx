@@ -35,14 +35,16 @@ function Barcode({ seed }: { seed: string }) {
 export default function NotFoundView() {
   const reduceMotion = useReducedMotion();
   const [path, setPath] = useState("");
+  const [queryId, setQueryId] = useState<string | null>(null);
 
   useEffect(() => {
     setPath(window.location.pathname);
+    setQueryId(new URLSearchParams(window.location.search).get("id"));
   }, []);
+  
 
   const match = path.match(PRODUCT_PATH);
-  const productId =
-    match && match[1] !== "_fallback" && match[1] !== "preview" ? match[1] : null;
+  const productId = queryId ?? (match && match[1] !== "_fallback" ? match[1] : null);
   const isProduct = Boolean(productId);
 
   return (
