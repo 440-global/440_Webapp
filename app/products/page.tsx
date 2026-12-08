@@ -26,6 +26,7 @@ import http from "@/lib/http";
 import { ProductType, SubCategory } from "@/types/baletype";
 import { useFilter } from "@/hooks/use-filters";
 import * as fbq from "@/lib/fpixel";
+import NotFoundView from "@/components/NotFoundView";
 
 type ProductRowProps = {
   category: CategoryDetails;
@@ -275,9 +276,13 @@ const ProductsContent = () => {
     );
   });
 
-  if (!isPending && allBales.length === 0 && !hasActiveFilters) {
+  if (!isPending && allBales.length === 0) {
     return (
-      <p className="text-center font-bold text-xl">No products available</p>
+      <NotFoundView
+        variant="no-products"
+        searchQuery={searchQuery}
+        onReset={hasActiveFilters ? clearFilters : undefined}
+      />
     );
   }
 
