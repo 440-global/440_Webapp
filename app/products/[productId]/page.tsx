@@ -1,4 +1,5 @@
 import ProductDetailsClient from "./ProductDetailsClient";
+import ProductDetailsEntry from "./ProductDetailsEntry";
 
 /**
  * Static export: only `out/products/_fallback/index.html` is built.
@@ -11,5 +12,5 @@ export function generateStaticParams() {
 }
 
 export default function ProductPage() {
-  return <ProductDetailsClient />;
+  return <ProductDetailsEntry />;
 }
