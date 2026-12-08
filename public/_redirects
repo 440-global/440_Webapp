@@ -1,2 +1,4 @@
-/track/*  /track/_fallback/  200
+/products/:id/   /products/_fallback/   200
+/products/:id    /products/_fallback/   200
+/track/*     /track/_fallback/     200
 /*    /index.html   200

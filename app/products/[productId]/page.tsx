@@ -1,18 +1,16 @@
 import ProductDetailsClient from "./ProductDetailsClient";
+import ProductDetailsEntry from "./ProductDetailsEntry";
 
 /**
- * Static export: only the `_fallback` shell is built.
- *
- * The page is fully client-rendered. ProductDetailsClient reads the real bale
- * id from the URL and fetches live data, so a per-id HTML file adds nothing.
- * public/.htaccess rewrites every /products/<id>/ request to
- * products/_fallback/index.html, so old and new bales take the same path and
- * the build no longer depends on the API.
+ * Static export: only `out/products/_fallback/index.html` is built.
+ * public/.htaccess rewrites /products/<any-id> to it, and
+ * ProductDetailsClient reads the real id from the URL and fetches live data.
+ * Must stay a server component (generateStaticParams can't live in a client one).
  */
 export function generateStaticParams() {
   return [{ productId: "_fallback" }];
 }
 
 export default function ProductPage() {
-  return <ProductDetailsClient />;
+  return <ProductDetailsEntry />;
 }

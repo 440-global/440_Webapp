@@ -14,7 +14,15 @@
   # product added after the last deploy), fall back to the client-rendered
   # shell instead of 404ing. The URL stays /products/<id>/ so the app picks
   # up the real id and fetches live data.
+
+  # RewriteCond %{DOCUMENT_ROOT}/products/$1/index.html -f
+  # RewriteRule ^products/([^/]+)/?$ products/$1/index.html [L]
+  # RewriteRule ^products/([^/]+)/?$ products/_fallback/index.html [L]
+
+  # RewriteRule ^products/([^/.]+)/?$ /product/?id=$1 [R=302,L] 
+
   RewriteRule ^products/([^/]+)/?$ products/_fallback/index.html [L]
+
   # Dynamic tracking URLs
   RewriteRule ^track/[^/]+/?$ track/_fallback/index.html [L]
 

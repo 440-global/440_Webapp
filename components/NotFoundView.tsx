@@ -40,6 +40,8 @@ export default function NotFoundView() {
     setPath(window.location.pathname);
   }, []);
 
+  if (path === null) return null;
+
   const match = path.match(PRODUCT_PATH);
   const productId =
     match && match[1] !== "_fallback" && match[1] !== "preview" ? match[1] : null;
@@ -47,7 +49,7 @@ export default function NotFoundView() {
 
   return (
     <main
-      className="mx-auto flex min-h-[70vh] w-full max-w-5xl flex-col items-center justify-center gap-10 px-6 py-16 md:flex-row md:gap-16"
+      className="mx-auto flex min-h-[70vh] w-full max-w-5xl flex-col items-center justify-center gap-10 px-6 pb-16 pt-28 md:flex-row md:gap-16"
       style={{ color: "var(--text, #111827)" }}
     >
       {/* The tag: the one memorable element */}

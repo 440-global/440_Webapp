@@ -66,7 +66,7 @@ type CartItemVariant = {
   };
 };
 
-const ProductDetails = () => {
+const ProductDetailsClient = ({ productId }: { productId: string }) => {
   const [formValues, setFormValues] = useState<FormValues>({
     sizes: [],
     colors: [],
@@ -108,13 +108,13 @@ const ProductDetails = () => {
   const merchantId = Number(merchant?.id);
 
   // Hooks
-  const { productId: routeProductId } = useParams<{ productId: string }>();
+  // const { productId: routeProductId } = useParams<{ productId: string }>();
   // In the `_fallback` shell the route param is the placeholder, so take the
   // real bale id from the URL.
-  const productId =
-    routeProductId === "_fallback" && typeof window !== "undefined"
-      ? window.location.pathname.split("/").filter(Boolean)[1] ?? routeProductId
-      : routeProductId;
+  // const productId =
+  //   routeProductId === "_fallback" && typeof window !== "undefined"
+  //     ? window.location.pathname.split("/").filter(Boolean)[1] ?? routeProductId
+  //     : routeProductId;
   const { data: baleData, isLoading, error } = useGetSingleBale(productId);
   const {
     data: allBales = [],
@@ -1168,4 +1168,4 @@ const ProductDetails = () => {
   );
 };;
 
-export default ProductDetails;
+export default ProductDetailsClient;
