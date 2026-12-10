@@ -60,7 +60,7 @@ const Header = ({ openRfq, setIsRfqModalOpen }: HeaderProps) => {
               {categories?.map((category: CategoryDetails, index: number) => (
                 <Link
                   key={index}
-                  href={`/products?category=${category.id}`}
+                  href={`/category/${category.categorySlug}`}
                   className="py-2 px-6 border-b border-(--border-default) flex items-center gap-2"
                 >
                   {category.name}

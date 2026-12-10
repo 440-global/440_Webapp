@@ -8,11 +8,10 @@ import { RiArrowLeftLine, RiRefreshLine, RiStore2Line, RiCloseLine } from "react
 const PRODUCT_PATH = /^\/products\/([^/]+)/;
 
 type NotFoundViewProps = {
-  /** "page" = 404 (default). "no-products" = empty listing / no search results. */
   variant?: "page" | "no-products";
-  /** The search text, if the empty state came from a search. */
   searchQuery?: string;
-  /** If provided, shows a "Clear search & filters" button. */
+  /** If provided, the empty state is scoped to this category. */
+  categoryName?: string;
   onReset?: () => void;
 };
 
@@ -40,6 +39,7 @@ function Barcode({ seed }: { seed: string }) {
 export default function NotFoundView({
   variant = "page",
   searchQuery,
+  categoryName,
   onReset,
 }: NotFoundViewProps) {
   const reduceMotion = useReducedMotion();
@@ -63,16 +63,21 @@ export default function NotFoundView({
       : null;
   const isProduct = Boolean(productId);
   const query = searchQuery?.trim();
+  const category = categoryName?.trim();
 
   const tagBig = isEmpty ? "0" : "404";
-  const tagLabel = isEmpty ? "Results" : isProduct ? "Product ID" : "Page";
-  const tagValue = isEmpty ? (query || "All products") : (productId ?? (currentPath || "/"));
-  const barcodeSeed = isEmpty ? (query || "empty") : (productId ?? currentPath);
+  const tagLabel = isEmpty ? (category ? "Category" : "Results") : isProduct ? "Product ID" : "Page";
+  const tagValue = isEmpty ? (category || query || "All products") : (productId ?? (currentPath || "/"));
+  const barcodeSeed = isEmpty ? (category || query || "empty") : (productId ?? currentPath);
 
   const title = isEmpty
     ? query
-      ? `No results for “${query}”`
-      : "No products available"
+      ? category
+        ? `No results for “${query}” in ${category}`
+        : `No results for “${query}”`
+      : category
+        ? `No products in ${category} yet`
+        : "No products available"
     : isProduct
       ? "This product isn’t available"
       : "We can’t find that page";
@@ -80,9 +85,11 @@ export default function NotFoundView({
   const message = isEmpty
     ? query
       ? "We couldn’t find a product matching your search. Check the spelling, try a more general term, or clear your filters."
-      : "There are no products listed right now. New bales are added regularly, so check back soon."
+      : category
+        ? "There are no bales listed in this category right now. New bales are added regularly, so check back soon or browse the other products available."
+        : "There are no products listed right now. New bales are added regularly, so check back soon."
     : isProduct
-      ? "It may have been sold or taken down. If it was just listed, give it a moment and refresh. Otherwise, browse the products that are available now."
+      ? "It may have been sold, taken down or doesn't exist. If it was just listed, give it a moment and refresh. Otherwise, browse the products that are available now."
       : "The link may be mistyped or the page may have moved. Head back to the marketplace to keep browsing.";
 
   const Wrapper = isEmpty ? "section" : "main"; // avoid nesting <main> inside the listing page
@@ -178,7 +185,7 @@ export default function NotFoundView({
                   style={{ background: "var(--primary, #2a78d6)", outlineColor: "var(--primary, #2a78d6)" }}
                 >
                   <RiCloseLine aria-hidden="true" className="h-5 w-5" />
-                  Clear search &amp; filters
+                  {category ? "Clear filters" : "Clear search & filters"}
                 </button>
               ) : (
                 <button
@@ -192,12 +199,16 @@ export default function NotFoundView({
                 </button>
               )}
               <Link
-                href="/"
+                href={category ? "/products" : "/"}
                 className={secondaryBtn}
                 style={{ borderColor: "var(--text-muted, #9ca3af)", outlineColor: "var(--primary, #2a78d6)" }}
               >
-                <RiArrowLeftLine aria-hidden="true" className="h-5 w-5" />
-                Go home
+                {category ? (
+                  <RiStore2Line aria-hidden="true" className="h-5 w-5" />
+                ) : (
+                  <RiArrowLeftLine aria-hidden="true" className="h-5 w-5" />
+                )}
+                {category ? "Browse all products" : "Go home"}
               </Link>
             </>
           ) : (

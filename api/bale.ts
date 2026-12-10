@@ -27,6 +27,7 @@ const buildBalesQueryParams = (
   if (filters.end_date) params.end_date = filters.end_date;
   if (filters.supplierRating?.trim()) params.supplierRating = filters.supplierRating;
   if (filters.categories?.length) params.categories = filters.categories;
+  if (filters.categorySlug) params.categories = filters.categorySlug;
   if (filters.subCategories?.length) params.subCategories = filters.subCategories;
   if (filters.productTypes?.length) params.productTypes = filters.productTypes;
   if (filters.marketLocation?.length) params.marketLocation = filters.marketLocation;
@@ -64,9 +65,11 @@ export const useGetBales = (params: BaleFilters) => {
   });
 };
 
-export const useGetInfiniteBales = (filters: BaleFilters) => {
+export const useGetInfiniteBales = ( filters: BaleFilters,
+  options?: { enabled?: boolean },) => {
   return useInfiniteQuery({
     queryKey: ["bales", filters],
+    enabled: options?.enabled ?? true,
     initialPageParam: 1,
     queryFn: async ({ pageParam = 1 }) => {
       const res = await noToken.get("/buyer/bales", {
