@@ -26,6 +26,9 @@
   # Dynamic tracking URLs
   RewriteRule ^track/[^/]+/?$ track/_fallback/index.html [L]
 
+  # Dynamic category URLs
+  RewriteRule ^category/[^/]+/?$ category/_fallback/index.html [L]
+
   # Main app routes (directory-style output)
   RewriteRule ^products/?$ products/index.html [L]
   RewriteRule ^cart/?$ cart/index.html [L]

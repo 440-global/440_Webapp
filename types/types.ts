@@ -824,6 +824,7 @@ export interface BaleFilters {
   start_date?: string;
   end_date?: string;
   categories?: number[];
+  categorySlug?: string;
   supplierRating?: string;
   marketLocation?: string[];
   priceRange?: {

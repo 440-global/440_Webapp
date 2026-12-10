@@ -104,7 +104,7 @@ export default function DesktopLandingBoard({ dailyDeals }: Props) {
                 {categories?.map((category: CategoryDetails, index: number) => (
                   <Link
                     key={category.id ?? index}
-                    href={`/products?category=${category.id}`}
+                    href={`/category/${category.categorySlug}`}
                     className="block py-2 px-4 text-sm text-(--text-primary) border-b border-(--border-default)/60 hover:bg-(--primary-soft) hover:text-(--primary) transition-colors"
                   >
                     {category.name}

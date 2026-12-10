@@ -7,7 +7,7 @@ import { Button } from "@/components/ui";
 import { Accordion } from "@/components/ui/accordion";
 import { AnalyticsPayload, BaleFilters, CategoryDetails } from "@/types/types";
 import * as Slider from "@radix-ui/react-slider";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
   RiArrowDownSLine,
@@ -144,6 +144,7 @@ const ProductsContent = () => {
   );
   const sidebarRef = useRef<HTMLDivElement | null>(null);
   const [panelPosition, setPanelPosition] = useState({ top: 0, left: 0 });
+  const router = useRouter();
 
   const {
     data: categories,
@@ -219,6 +220,8 @@ const ProductsContent = () => {
     hasActiveFilters,
   } = useFilter();
 
+  const activeSearch = (filters.search ?? searchQuery ?? "").trim();
+
   const {
     data,
     isPending,
@@ -266,6 +269,14 @@ const ProductsContent = () => {
     setActiveCategory(category);
   };
 
+  const handleReset = () => {
+    clearFilters();
+    setSearchQuery("");
+    if (searchTerm || initialCategory || isSpecialQuery) {
+      router.replace("/products");
+    }
+  };
+
   const filteredData = allBales.filter((row) => {
     if (!searchQuery) return true;
     const col1 = row.product.name.toLowerCase();
@@ -275,16 +286,6 @@ const ProductsContent = () => {
       col2.includes(searchQuery.toLowerCase())
     );
   });
-
-  if (!isPending && allBales.length === 0) {
-    return (
-      <NotFoundView
-        variant="no-products"
-        searchQuery={searchQuery}
-        onReset={hasActiveFilters ? clearFilters : undefined}
-      />
-    );
-  }
 
   return (
     <>
@@ -540,16 +541,11 @@ const ProductsContent = () => {
                   <p className="text-xl">Products not found</p>
                 </div>
               ) : filteredData.length === 0 ? (
-                <div className="min-h-75 flex justify-center items-center flex-col gap-4 text-center">
-                  <TbBoxOff size={48} className="text-(--primary)" />
-                  <div className="w-3/4">
-                    <h2 className="text-xl">Products Not Found</h2>
-                    <p>
-                      There are no results for the filter you applied. Please
-                      adjust the filters to see more products.
-                    </p>
-                  </div>
-                </div>
+                <NotFoundView
+                  variant="no-products"
+                  searchQuery={activeSearch}
+                  onReset={hasActiveFilters || activeSearch ? handleReset : undefined}
+                />
               ) : (
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-4">
                   {filteredData.map((bale) => (
