@@ -37,6 +37,7 @@ import PhoneNumber from "@/components/product/PhoneNumber";
 import { BogoBadge } from "@/components/ui/bogobadge";
 import { getTierRate } from "@/types/funcs";
 import NotFoundView from "@/components/NotFoundView";
+import ProductDescription from "@/components/product/ProductDescription";
 
 const PRODUCT_RATING_FALLBACKS = [4, 4.5, 5] as const;
 
@@ -381,26 +382,6 @@ const ProductDetailsClient = ({ productId }: { productId: string }) => {
       ? maxAllowedQuantity
       : totalAllocatedQuantity;
 
-    // if (!useDefaultAllocation && isAllocationExceeded) {
-    //   toast.error(
-    //     `You selected ${totalAllocatedQuantity} items, but only ${maxAllowedQuantity} are allowed for ${formValues.slots} slot(s).`,
-    //   );
-    //   return;
-    // }
-
-    // if (
-    //   !useDefaultAllocation &&
-    //   totalAllocatedQuantity !== maxAllowedQuantity
-    // ) {
-    //   toast.error(`You must allocate exactly ${maxAllowedQuantity} items.`);
-    //   return;
-    // }
-
-    // if (useDefaultAllocation && maxAllowedQuantity <= 0) {
-    //   toast.error("Choose at least one slot so your pool quantity is valid.");
-    //   return;
-    // }
-
     const token = getCrossSubdomainCookie("440_token");
     if (!token) {
       setNotLoggedIn(true);
@@ -497,13 +478,6 @@ const ProductDetailsClient = ({ productId }: { productId: string }) => {
   };
 
   const handleBuyNow = () => {
-    // if (isAllocationExceeded) {
-    //   toast.error(
-    //     `You selected ${totalAllocatedQuantity} items, but only ${maxDirectAllowedQuantity} are allowed for ${formValues.slots} slot(s).`
-    //   )
-    //   return
-    // }
-
     if (totalAllocatedQuantity < maxDirectAllowedQuantity) {
       toast.error(
         `You must allocate at least ${maxDirectAllowedQuantity} items.`,
@@ -814,6 +788,9 @@ const ProductDetailsClient = ({ productId }: { productId: string }) => {
                 />
               </div>
               <div className="hidden md:block p-4 md:p-6 rounded-2xl bg-(--bg-surface) w-full mb-8">
+                {/* Description */}
+                <ProductDescription description={baleData.product.description} />
+
                 {/* Reviews */}
                 <ProductReviewsSection
                   reviews={baleData.product.reviews}
@@ -1018,20 +995,18 @@ const ProductDetailsClient = ({ productId }: { productId: string }) => {
                         <span className="md:block hidden">Product Reviews</span>
                       </Tabs.Trigger>
                       <Tabs.Trigger
+                        value="description"
+                        className="px-4 py-2 data-[state=active]:border-b-3 data-[state=active]:border-(--primary) data-[state=active]:text-(--primary)"
+                      >
+                        <span className="block md:hidden">Desc.</span>
+                        <span className="md:block hidden">Product Description</span>
+                      </Tabs.Trigger>
+                      <Tabs.Trigger
                         value="specs"
                         className="px-4 py-2 data-[state=active]:border-b-3 data-[state=active]:border-(--primary) data-[state=active]:text-(--primary)"
                       >
                         <span className="block md:hidden">Specs</span>
                         <span className="hidden md:block">Specifications</span>
-                      </Tabs.Trigger>
-                      <Tabs.Trigger
-                        value="shipping"
-                        className="px-4 py-2 data-[state=active]:border-b-3 data-[state=active]:border-(--primary) data-[state=active]:text-(--primary)"
-                      >
-                        <span className="block md:hidden">Packaging</span>
-                        <span className="md:block hidden">
-                          Packaging Information
-                        </span>
                       </Tabs.Trigger>
                     </Tabs.List>
 
@@ -1041,14 +1016,14 @@ const ProductDetailsClient = ({ productId }: { productId: string }) => {
                         productId={baleData.id}
                       />
                     </Tabs.Content>
+                    <Tabs.Content value="description" className="pt-4">
+                      <ProductDescription
+                        description={baleData.product.description}
+                      />
+                    </Tabs.Content>
                     <Tabs.Content value="specs" className="pt-4">
                       <ProductAttributes
                         productAttributes={baleData.product.productAttributes}
-                      />
-                    </Tabs.Content>
-                    <Tabs.Content value="shipping" className="pt-4">
-                      <PackagingInfo
-                        packageInfo={baleData.product.packageInfo}
                       />
                     </Tabs.Content>
                   </Tabs>
