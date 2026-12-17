@@ -1,5 +1,6 @@
 import React from 'react'
 import { FiInbox } from 'react-icons/fi'
+import DOMPurify from "isomorphic-dompurify";
 
 type Props = {
   description: string | null
@@ -19,13 +20,20 @@ const ProductDescription = ({ description }: Props) => {
   }
 
   if(description !== null) {
+    const clean = DOMPurify.sanitize(description, {
+      ALLOWED_TAGS: ["p", "br", "strong", "em", "ul", "ol", "li"],
+      ALLOWED_ATTR: [],
+    });
+
     return (
       <div className='mb-8'>
         <h2 className="text-lg mb-2">Product Description</h2>
-        <p>
-          {description}
-        </p>
+        <div
+          className="text-sm [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
+          dangerouslySetInnerHTML={{ __html: clean }}
+        />
       </div>
+    
     )
   }
 }
