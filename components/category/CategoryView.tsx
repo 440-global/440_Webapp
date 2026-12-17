@@ -201,7 +201,7 @@ const CategoryContent = ({ slug }: Props) => {
           </Button>
         </div>
 
-        <div className="basis-full lg:basis-4/5 flex flex-col h-full overflow-hidden">
+        <div className="w-full basis-full lg:basis-4/5 flex flex-col h-full overflow-hidden">
           <div className="p-4 rounded-xl bg-(--bg-surface) hidden md:flex justify-between items-center mb-6 shrink-0">
             <h1 className="text-lg font-semibold capitalize">
               {slug?.replace(/-/g, " ")}

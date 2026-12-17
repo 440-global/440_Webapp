@@ -1,30 +1,138 @@
 "use client"
 
-import React from 'react'
+import React, { useState } from 'react'
 // @ts-ignore
 import Modal from "react-modal";
 import { Button, Input } from '../ui';
-import { RiCloseLine, RiLoader5Line, RiStarFill } from 'react-icons/ri';
-import { useFilter } from '@/hooks/use-filters';
-import { useGetCategories } from '@/api/product';
-import { CategoryDetails } from '@/types/types';
+import { RiArrowDownSLine, RiCloseLine, RiLoader5Line, RiStarFill } from 'react-icons/ri';
+import { TermKey, useFilter } from '@/hooks/use-filters';
+import { useGetCategories, useGetSubCategory } from '@/api/product';
+import { BaleFilters, CategoryDetails } from '@/types/types';
 import * as Slider from "@radix-ui/react-slider";
+import { useQuery } from '@tanstack/react-query';
+import { ProductType, SubCategory } from '@/types/baletype';
+import http from '@/lib/http';
+import { useRouter } from 'next/navigation';
 
 type Props = {
   isModalOpen: boolean;
   setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
+const slugify = (value: string) =>
+  value.trim().toLowerCase().replace(/\s+/g, "-");
+
+type CategoryItemProps = {
+  category: CategoryDetails;
+  isOpen: boolean;
+  tempFilters: BaleFilters;
+  onToggle: () => void;
+  onNavigate: () => void;
+  onSelect: (key: TermKey, id: number) => void;
+};
+
+const fetchSubCategories = async (
+  categoryId: number,
+): Promise<SubCategory[]> => {
+  const res = await http.get(`/category/category/${categoryId}`);
+  return res?.data?.data?.subCategories ?? [];
+};
+
+const CategoryItem = ({
+  category, isOpen, tempFilters, onToggle, onNavigate, onSelect,
+}: CategoryItemProps) => {
+  const { data: subCategories = [], isPending } = useQuery({
+    queryKey: ["sub-category", category.id],
+    queryFn: () => fetchSubCategories(category.id),
+    staleTime: 5 * 60 * 1000,
+    enabled: isOpen, // only fetch when expanded
+  });
+
+  return (
+    <div className="border-b border-(--border-default)">
+      <div className="flex items-center justify-between">
+        {/* Category name navigates to its page */}
+        <button
+          type="button"
+          onClick={onNavigate}
+          className="flex-1 text-left px-2 py-2 truncate hover:text-(--primary)"
+        >
+          {category.name}
+        </button>
+
+        {/* Chevron toggles the dropdown */}
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={isOpen}
+          aria-label={`Toggle ${category.name} sub-categories`}
+          className="p-2"
+        >
+          <RiArrowDownSLine
+            size={20}
+            className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+      </div>
+
+      {isOpen && (
+        <div className="pl-4 pb-2">
+          {isPending ? (
+            <RiLoader5Line size={20} className="animate-spin text-(--primary) my-2" />
+          ) : subCategories.length === 0 ? (
+            <span className="text-sm text-(--text-muted)">No sub-categories</span>
+          ) : (
+            subCategories.map((sub: SubCategory) => {
+              const subChecked = tempFilters.subCategories?.includes(sub.id);
+              return (
+                <div key={sub.id} className="my-2">
+                  <button
+                    type="button"
+                    onClick={() => onSelect("subCategories", sub.id)}
+                    className={`font-bold px-2 py-1 text-left w-full rounded-lg ${
+                      subChecked ? "bg-(--primary)/10 text-(--primary)" : ""
+                    }`}
+                  >
+                    {sub.name}
+                  </button>
+
+                  <div className="pl-4">
+                    {sub.productTypes.map((type: ProductType) => {
+                      const typeChecked = tempFilters.productTypes?.includes(type.id);
+                      return (
+                        <button
+                          key={type.id}
+                          type="button"
+                          onClick={() => onSelect("productTypes", type.id)}
+                          className={`block w-full text-left px-2 py-1 text-sm ${
+                            typeChecked ? "text-(--primary)" : ""
+                          }`}
+                        >
+                          {type.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const FilterModal = ({ isModalOpen, setIsModalOpen }: Props) => {
-  const { 
-    filters, 
-    setFilters, 
-    tempFilters, 
-    setTempFilters, 
-    updateTempFilters, 
-    updateFilters, 
-    clearFilters, 
-    hasActiveFilters 
+  const router = useRouter();
+  const [openCategoryId, setOpenCategoryId] = useState<number | null>(null);
+
+  const {
+    setTempFilters,
+    tempFilters,
+    updateFilters,
+    clearFilters,
+    selectTerm,
   } = useFilter();
 
   const { data: categories, isPending: isCategoriesPending, error: isCategoriesError } = useGetCategories();
@@ -34,7 +142,17 @@ const FilterModal = ({ isModalOpen, setIsModalOpen }: Props) => {
   const handle = () => {
     updateFilters();
     setIsModalOpen(false);
-  }
+  };
+
+  const handleSelect = (key: TermKey, id: number) => {
+    selectTerm(key, id);
+    setIsModalOpen(false);
+  };
+
+  const goToCategory = (category: CategoryDetails) => {
+    router.push(`/category/${category.categorySlug ?? slugify(category.name)}`);
+    setIsModalOpen(false);
+  };
 
   return (
     <Modal
@@ -81,45 +199,24 @@ const FilterModal = ({ isModalOpen, setIsModalOpen }: Props) => {
               <div>No categories found</div>
             ) : isCategoriesPending ? (
               <div className="my-6">
-                <RiLoader5Line
-                  size={24}
-                  className="animate-spin text-(--primary)"
-                />
+                <RiLoader5Line size={24} className="animate-spin text-(--primary)" />
               </div>
             ) : categories.length === 0 ? (
               <div>No categories found</div>
             ) : (
-              categories.map((category: CategoryDetails) => {
-                const checked = tempFilters.categories?.includes(category.id);
-
-                return (
-                  <div key={category.id} className="relative">
-                    <label
-                      className={`
-                        px-2 py-1 mb-1 flex items-center gap-2 border-b border-(--border-default)
-                        ${checked && "bg-(--primary)/10 text-(--primary) rounded-t-xl"}
-                        hover:bg-(--primary)/10 hover:text-(--primary)
-                        transition-all cursor-pointer
-                      `}
-                    >
-                      <input
-                        type="checkbox"
-                        value={category.id}
-                        onChange={(e) =>
-                          updateTempFilters(
-                            "categories",
-                            category.id,
-                            e.target.checked,
-                          )
-                        }
-                        checked={checked}
-                        className="hidden"
-                      />
-                      <span className="truncate">{category.name}</span>
-                    </label>
-                  </div>
-                );
-              })
+              categories.map((category: CategoryDetails) => (
+                <CategoryItem
+                  key={category.id}
+                  category={category}
+                  tempFilters={tempFilters}
+                  isOpen={openCategoryId === category.id}
+                  onToggle={() =>
+                    setOpenCategoryId((prev) => (prev === category.id ? null : category.id))
+                  }
+                  onNavigate={() => goToCategory(category)}
+                  onSelect={handleSelect}
+                />
+              ))
             )}
           </div>
         </div>
