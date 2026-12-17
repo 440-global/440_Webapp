@@ -12,7 +12,7 @@ import * as Slider from "@radix-ui/react-slider";
 import { useQuery } from '@tanstack/react-query';
 import { ProductType, SubCategory } from '@/types/baletype';
 import http from '@/lib/http';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 type Props = {
   isModalOpen: boolean;
@@ -125,6 +125,7 @@ const CategoryItem = ({
 
 const FilterModal = ({ isModalOpen, setIsModalOpen }: Props) => {
   const router = useRouter();
+  const pathname = usePathname();
   const [openCategoryId, setOpenCategoryId] = useState<number | null>(null);
 
   const {
@@ -147,6 +148,11 @@ const FilterModal = ({ isModalOpen, setIsModalOpen }: Props) => {
   const handleSelect = (key: TermKey, id: number) => {
     selectTerm(key, id);
     setIsModalOpen(false);
+
+    // Sub-categories and product types live on the products page
+    if (pathname?.startsWith("/category")) {
+      router.push("/products");
+    }
   };
 
   const goToCategory = (category: CategoryDetails) => {
