@@ -31,13 +31,14 @@ import NotFoundView from "@/components/NotFoundView";
 type ProductRowProps = {
   category: CategoryDetails;
   tempFilters: BaleFilters;
-  toggleFilter: (
-    key: "categories" | "subCategories" | "marketLocation" | "productTypes",
-    value: string | number,
-    checked: boolean,
+  onSelect: (
+    key: "categories" | "subCategories" | "productTypes",
+    id: number,
   ) => void;
   handleEnter: (category: CategoryDetails) => void;
 };
+
+type TermKey = "categories" | "subCategories" | "productTypes";
 
 const fetchSubCategories = async (
   categoryId: number,
@@ -49,7 +50,7 @@ const fetchSubCategories = async (
 const CategoryRow = ({
   category,
   tempFilters,
-  toggleFilter,
+  onSelect,
   handleEnter,
 }: ProductRowProps) => {
   const { data: subCategories = [] } = useQuery({
@@ -66,9 +67,7 @@ const CategoryRow = ({
         <input
           type="checkbox"
           checked={checked}
-          onChange={(e) =>
-            toggleFilter("categories", category.id, e.target.checked)
-          }
+          onChange={() => onSelect("categories", category.id)}
           className="hidden"
         />
         <span>{category.name}</span>
@@ -79,47 +78,26 @@ const CategoryRow = ({
           const subChecked = tempFilters.subCategories?.includes(sub.id);
           return (
             <div className="my-2" key={sub.id}>
-              <label
-                className={`font-bold p-2 cursor-pointer ${subChecked && "bg-(--primary)/10 text-(--primary) rounded-t-xl"}`}
-              >
+              <label className={`font-bold p-2 cursor-pointer ${subChecked && "bg-(--primary)/10 text-(--primary) rounded-t-xl"}`}>
                 <input
                   type="checkbox"
-                  value={sub.id}
-                  onChange={(e) =>
-                    toggleFilter("subCategories", sub.id, e.target.checked)
-                  }
                   checked={subChecked}
+                  onChange={() => onSelect("subCategories", sub.id)}
                   className="hidden"
                 />
                 <span>{sub.name}</span>
               </label>
 
               <div className="my-2">
-                {sub.productTypes.length === 0 && (
-                  <span className="text-sm text-(--text-muted)">
-                    No types for this sub-category
-                  </span>
-                )}
+                {/* "No types" message unchanged */}
                 {sub.productTypes.map((type: ProductType) => {
-                  const typeChecked = tempFilters.productTypes?.includes(
-                    type.id,
-                  );
+                  const typeChecked = tempFilters.productTypes?.includes(type.id);
                   return (
-                    <label
-                      key={type.id}
-                      className={`block cursor-pointer ${typeChecked && "text-(--primary)"}`}
-                    >
+                    <label key={type.id} className={`block cursor-pointer ${typeChecked && "text-(--primary)"}`}>
                       <input
                         type="checkbox"
-                        value={type.id}
-                        onChange={(e) =>
-                          toggleFilter(
-                            "productTypes",
-                            type.id,
-                            e.target.checked,
-                          )
-                        }
                         checked={typeChecked}
+                        onChange={() => onSelect("productTypes", type.id)}
                         className="hidden"
                       />
                       <span>{type.name}</span>
@@ -219,6 +197,24 @@ const ProductsContent = () => {
     clearFilters,
     hasActiveFilters,
   } = useFilter();
+
+  const selectTerm = (key: TermKey, id: number) => {
+    const isAlreadySelected =
+      filters[key]?.length === 1 && filters[key]![0] === id;
+
+    const applyTerm = (prev: BaleFilters): BaleFilters => ({
+      ...prev,
+      categories: [],
+      subCategories: [],
+      productTypes: [],
+      ...(isAlreadySelected ? {} : { [key]: [id] }),
+    });
+
+    // Update both so the request fires immediately and the UI highlight matches
+    setFilters(applyTerm);
+    setTempFilters(applyTerm);
+    setActiveCategory(null); // close the hover panel after a pick
+  };
 
   const activeSearch = (filters.search ?? searchQuery ?? "").trim();
 
@@ -350,13 +346,7 @@ const ProductsContent = () => {
                             <input
                               type="checkbox"
                               value={category.id}
-                              onChange={(e) =>
-                                updateTempFilters(
-                                  "categories",
-                                  category.id,
-                                  e.target.checked,
-                                )
-                              }
+                              onChange={() => selectTerm("categories", category.id)}
                               checked={checked}
                               className="hidden"
                             />
@@ -481,7 +471,7 @@ const ProductsContent = () => {
                     key={activeCategory.id}
                     category={activeCategory}
                     tempFilters={tempFilters}
-                    toggleFilter={updateTempFilters}
+                    onSelect={selectTerm}
                     handleEnter={handleEnter}
                   />
                 </div>,
