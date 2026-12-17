@@ -14,7 +14,10 @@ type FilterContextType = {
   updateFilters: () => void;
   clearFilters: () => void;
   hasActiveFilters: string | boolean;
+  selectTerm: (key: TermKey, id: number) => void
 };
+
+export type TermKey = "categories" | "subCategories" | "productTypes";
 
 const FilterContext = createContext<FilterContextType | undefined>(undefined);
 
@@ -80,9 +83,25 @@ export const FilterProvider = ({ children }: { children: React.ReactNode }) => {
     setFilters(cleared);
   };
 
+  const selectTerm = (key: TermKey, id: number) => {
+    const isAlreadySelected =
+      filters[key]?.length === 1 && filters[key]![0] === id;
+  
+    const applyTerm = (prev: BaleFilters): BaleFilters => ({
+      ...prev,
+      categories: [],
+      subCategories: [],
+      productTypes: [],
+      ...(isAlreadySelected ? {} : { [key]: [id] }),
+    });
+  
+    setFilters(applyTerm);     // triggers the refetch
+    setTempFilters(applyTerm); // keeps highlights in sync
+  };
+
   return (
     <FilterContext.Provider
-      value={{ tempFilters, setTempFilters, filters, setFilters, updateTempFilters, updateFilters, clearFilters, hasActiveFilters }}
+      value={{ tempFilters, setTempFilters, filters, setFilters, updateTempFilters, updateFilters, clearFilters, hasActiveFilters, selectTerm }}
     >
       { children }
     </FilterContext.Provider>

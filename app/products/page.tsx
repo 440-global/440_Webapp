@@ -38,8 +38,6 @@ type ProductRowProps = {
   handleEnter: (category: CategoryDetails) => void;
 };
 
-type TermKey = "categories" | "subCategories" | "productTypes";
-
 const fetchSubCategories = async (
   categoryId: number,
 ): Promise<SubCategory[]> => {
@@ -196,25 +194,8 @@ const ProductsContent = () => {
     updateFilters,
     clearFilters,
     hasActiveFilters,
+    selectTerm
   } = useFilter();
-
-  const selectTerm = (key: TermKey, id: number) => {
-    const isAlreadySelected =
-      filters[key]?.length === 1 && filters[key]![0] === id;
-
-    const applyTerm = (prev: BaleFilters): BaleFilters => ({
-      ...prev,
-      categories: [],
-      subCategories: [],
-      productTypes: [],
-      ...(isAlreadySelected ? {} : { [key]: [id] }),
-    });
-
-    // Update both so the request fires immediately and the UI highlight matches
-    setFilters(applyTerm);
-    setTempFilters(applyTerm);
-    setActiveCategory(null); // close the hover panel after a pick
-  };
 
   const activeSearch = (filters.search ?? searchQuery ?? "").trim();
 
@@ -487,7 +468,7 @@ const ProductsContent = () => {
             </Button>
           </div>
 
-          <div className="basis-full lg:basis-4/5 flex flex-col h-full overflow-hidden">
+          <div className="w-full basis-full lg:basis-4/5 flex flex-col h-full overflow-hidden">
             <div className="p-4 rounded-xl bg-(--bg-surface) hidden md:flex justify-end items-center mb-6 shrink-0">
               {/* <div className="flex gap-2 items-center">
                 <span className="text-(--primary)/70">Sort By:</span>

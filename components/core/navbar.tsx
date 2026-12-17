@@ -325,14 +325,20 @@ const Navbar = () => {
               >
                 <RiSearch2Line />
               </Button>
-              {isProductPage && (
+              {/* {isProductPage && (
                 <Button
                   className="shrink-0 p-2! rounded-full"
                   onClick={() => setShowFilterModal(true)}
                 >
                   <RiFilter3Fill />
                 </Button>
-              )}
+              )} */}
+              <Button
+                className="shrink-0 p-2! rounded-full"
+                onClick={() => setShowFilterModal(true)}
+              >
+                <RiFilter3Fill />
+              </Button>
             </div>
           </div>
           {/* <form
